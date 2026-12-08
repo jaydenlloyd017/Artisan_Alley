@@ -1,55 +1,47 @@
-<?php 
+<?php
+require __DIR__ . '/db.php';
+require __DIR__ . '/includes/helpers.php';
 
-require 'db.php';
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    header('Location: registerSupplier.php');
+    exit;
+}
 
-$business_name = $_POST['business_name'];
-$description = $_POST['description'];
-$username = $_POST['username'];
+$business_name = trim($_POST['business_name'] ?? '');
+$description   = trim($_POST['description'] ?? '');
+$username      = trim($_POST['username'] ?? '');
+$password      = $_POST['password'] ?? '';
 
-$password_hash = 
-password_hash(
-    $_POST['password'],
-    PASSWORD_DEFAULT
-);
+if ($business_name === '' || $username === '' || $password === '') {
+    fail_page('Please fill in your business name, username and password.', 'registerSupplier.php');
+}
 
-$logo = $_FILES['logo']['name'];
+if (strlen($password) < 8) {
+    fail_page('Your password must be at least 8 characters.', 'registerSupplier.php');
+}
 
-move_uploaded_file(
-    $_FILES['logo']['tmp_name'],
-    "uploads/" . $logo
-);
+$check = $pdo->prepare("SELECT 1 FROM suppliers WHERE username = ?");
+$check->execute([$username]);
+if ($check->fetch()) {
+    fail_page('That username is already taken. Please choose another.', 'registerSupplier.php');
+}
+
+[$logo, $uploadError] = save_image($_FILES['logo'] ?? []);
+if ($uploadError !== null) {
+    fail_page($uploadError, 'registerSupplier.php');
+}
 
 $stmt = $pdo->prepare(
-"
-
-INSERT INTO suppliers
-(
-business_name,
-description,
-logo,
-username,
-password_hash
-)
-
-VALUES
-(
-?,
-?,
-?,
-?,
-?
-)
-"
+    "INSERT INTO suppliers (business_name, description, logo, username, password_hash)
+     VALUES (?, ?, ?, ?, ?)"
 );
-
 $stmt->execute([
     $business_name,
     $description,
     $logo,
     $username,
-    $password_hash
+    password_hash($password, PASSWORD_DEFAULT),
 ]);
 
-echo "<h1>Supplier Registered Successfully!</h1>";
-
-?>
+header('Location: loginSupplier.php?registered=1');
+exit;

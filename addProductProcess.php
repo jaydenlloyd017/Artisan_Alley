@@ -1,94 +1,57 @@
 <?php
-
-die("reached the script");
-
-ini_set('display_errors', 1);
-error_reporting(E_ALL);
-
-
-
 session_start();
+require __DIR__ . '/db.php';
+require __DIR__ . '/includes/helpers.php';
 
-require 'db.php';
+if (!isset($_SESSION['supplier_id'])) {
+    header('Location: loginSupplier.php');
+    exit;
+}
 
-$product_code = $_POST['product_code'];
-$product_name = $_POST['product_name'];
-$description = $_POST['description'];
-$price = $_POST['price'];
-$stock = $_POST['stock'];
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    header('Location: addProduct.php');
+    exit;
+}
 
-$image = $_FILES['image']['name'];
+$product_code = trim($_POST['product_code'] ?? '');
+$product_name = trim($_POST['product_name'] ?? '');
+$description  = trim($_POST['description'] ?? '');
+$price        = $_POST['price'] ?? '';
+$stock        = $_POST['stock'] ?? '0';
 
-move_uploaded_file(
-    $_FILES['image']['tmp_name'],
-    "uploads/" . $image
-);
+if ($product_code === '' || $product_name === '' || $description === '') {
+    fail_page('Please fill in the product code, name and description.', 'addProduct.php');
+}
+
+if (!is_numeric($price) || (float) $price < 0) {
+    fail_page('Please enter a valid price.', 'addProduct.php');
+}
+
+if ($stock === '') {
+    $stock = '0';
+}
+if (filter_var($stock, FILTER_VALIDATE_INT) === false || (int) $stock < 0) {
+    fail_page('Stock must be a whole number, 0 or more.', 'addProduct.php');
+}
+
+[$image, $uploadError] = save_image($_FILES['image'] ?? []);
+if ($uploadError !== null) {
+    fail_page($uploadError, 'addProduct.php');
+}
 
 $stmt = $pdo->prepare(
-    "INSERT INTO products
-    (
-    supplier_id,
-    product_code,
-    product_name,
-    description,
-    price,
-    stock,
-    image
-)
-
-VALUES 
-(
-?,
-?,
-?,
-?,
-?,
-?,
-?
-)"
-
+    "INSERT INTO products (supplier_id, product_code, product_name, description, price, stock, image)
+     VALUES (?, ?, ?, ?, ?, ?, ?)"
 );
-
 $stmt->execute([
-
     $_SESSION['supplier_id'],
     $product_code,
     $product_name,
     $description,
     $price,
-    $stock,
-    $image
-
+    (int) $stock,
+    $image,
 ]);
 
-include 'includes/header.php';
-
-echo "
-
-<div class='container mt-4'>
-    <div class='alert alert-success'>
-
-        <h4>
-            Product Added Successfully
-        </h4>
-
-        <p>
-            Your product has been saved.
-        </p>
-
-        <a href='supplierDashboard.php'
-        class='btn btn-success'> 
-
-        Return to Dashboard
-
-        </a>
-        </div>
-
-        </div>
-        ";
-
-
-include 'includes/footer.php';
-
-
-?>
+header('Location: supplierDashboard.php?added=1');
+exit;

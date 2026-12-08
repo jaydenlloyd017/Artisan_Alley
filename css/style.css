@@ -1,0 +1,53 @@
+/* Artisan Alley - shared styles */
+body {
+  background-color: #f5ecd3;
+  font-family: 'Inter', sans-serif;
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+h1, h2, h3, .navbar-brand { font-family: 'Fraunces', serif; }
+
+.navbar { background-color: #117a65; }
+.navbar-brand { font-weight: bold; font-size: 1.4rem; }
+
+.gold-heading { color: #8a6d00; }
+
+.market-image {
+  width: 100%;
+  height: 250px;
+  object-fit: cover;
+  border-radius: 14px;
+}
+
+.list-group-item {
+  border: none;
+  border-radius: 12px !important;
+  margin-bottom: .75rem;
+  padding: 1rem 1.25rem;
+  box-shadow: 0 2px 10px rgba(43, 33, 24, .06);
+}
+
+/* Stall pages (colours come from CSS variables set on the page) */
+.stall-hero {
+  background-color: var(--hero-bg, #ffffff);
+  border-bottom: 6px solid var(--accent, #117a65);
+}
+.stall-heading { color: var(--heading, #117a65); font-weight: bold; }
+.stall-logo { max-width: 280px; width: 100%; border-radius: 14px; }
+.btn-stall {
+  background-color: var(--accent, #117a65);
+  color: var(--btn-text, #2b2b2b);
+  border: 0;
+}
+.btn-stall:hover { background-color: var(--heading, #333); color: #fff; }
+.product-card { border-top: 5px solid var(--accent, #117a65); }
+.product-image { height: 200px; object-fit: cover; }
+.product-image-empty {
+  height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e9ecef;
+  color: #6c757d;
+}
